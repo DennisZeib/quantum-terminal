@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#ffb300"/>
+<title>QBT v6 — Quantum Betting Terminal</title>
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22QBT+v6%22%2C%22short_name%22%3A%22QBT%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020508%22%2C%22theme_color%22%3A%22%23ffb300%22%7D"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Share+Tech&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg0:#020508;--bg1:#060d14;--bg2:#0b1622;--bg3:#0f1e2e;--bg4:#152030;
+  --a:#ffb300;--a2:#ff8f00;--g:#00e676;--r:#ff3d57;--c:#00e5ff;
+  --b:#448aff;--pu:#ce93d8;--t:#cdd9e5;--t2:#8fa3b8;--t3:#374d63;
+  --brd:#172535;--brd2:#1f3347;
+  --mono:'Share Tech Mono',monospace;--dis:'Orbitron',sans-serif;--bod:'Share Tech',sans-serif;
+}
+html,body,#root{background:var(--bg0);color:var(--t);font-family:var(--bod);font-size:13px;min-height:100vh;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--bg1);}::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:2px;}
+.app{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse 100% 40% at 50% 0%,#ffb30014 0%,transparent 55%);}
+.hdr{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bg1);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:200;gap:10px;}
+.logo{font-family:var(--dis);font-size:14px;font-weight:900;color:var(--a);letter-spacing:3px;text-shadow:0 0 16px #ffb30050;white-space:nowrap;}
+.logo-s{font-family:var(--mono);font-size:8px;color:var(--t3);margin-left:6px;letter-spacing:2px;}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.bkr-l{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:1px;display:block;}
+.bkr-v{font-family:var(--dis);font-size:13px;color:var(--a);}
+.chip-s{font-family:var(--mono);font-size:8px;display:flex;align-items:center;gap:4px;}
+.dot{width:5px;height:5px;border-radius:50%;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.tabs{background:var(--bg1);border-bottom:1px solid var(--brd);display:flex;padding:0 14px;overflow-x:auto;}
+.tab{font-family:var(--dis);font-size:8px;letter-spacing:2px;padding:11px 10px;color:var(--t3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--t2);}.tab.on{color:var(--a);border-bottom-color:var(--a);}
+.tn{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:var(--a);color:#000;font-size:7px;font-weight:700;margin-left:3px;}
+.pg{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1;}
+.pnl{background:var(--bg1);border:1px solid var(--brd);border-radius:3px;overflow:hidden;}
+.ph{background:var(--bg2);border-bottom:1px solid var(--brd);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.pt{font-family:var(--dis);font-size:9px;letter-spacing:2px;color:var(--t2);}
+.pb{padding:12px;}
+input,select{background:var(--bg2);border:1px solid var(--brd2);border-radius:2px;color:var(--t);font-family:var(--mono);font-size:11px;padding:6px 8px;outline:none;width:100%;transition:border-color .15s;}
+input:focus,select:focus{border-color:var(--a);}input::placeholder{color:var(--t3);}
+.lbl{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:3px;display:block;}
+.fg{display:flex;flex-direction:column;}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.btn{font-family:var(--dis);font-size:8px;letter-spacing:1.5px;padding:7px 13px;border-radius:2px;cursor:pointer;border:1px solid;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;}
+.btn:disabled{opacity:.28;cursor:not-allowed;}
+.b-a{background:var(--a);border-color:var(--a);color:#000;}.b-a:not(:disabled):hover{background:var(--a2);}
+.b-g{background:transparent;border-color:var(--brd2);color:var(--t2);}.b-g:not(:disabled):hover{border-color:var(--a);color:var(--a);}
+.b-r{background:var(--r);border-color:var(--r);color:#fff;}.b-gr{background:var(--g);border-color:var(--g);color:#000;}.b-sm{padding:4px 8px;font-size:7px;}
+.bdg{display:inline-block;padding:2px 6px;border-radius:2px;font-family:var(--mono);font-size:8px;font-weight:700;}
+.ba{background:#ffb30018;color:var(--a);border:1px solid #ffb30045;}.bg{background:#00e67618;color:var(--g);border:1px solid #00e67645;}
+.br{background:#ff3d5718;color:var(--r);border:1px solid #ff3d5745;}.bc{background:#00e5ff18;color:var(--c);border:1px solid #00e5ff45;}
+.bp{background:#ce93d818;color:var(--pu);border:1px solid #ce93d845;}.bb{background:#448aff18;color:var(--b);border:1px solid #448aff45;}
+.lchips{display:flex;flex-wrap:wrap;gap:5px;}
+.lchip{font-family:var(--mono);font-size:9px;padding:4px 9px;border-radius:12px;cursor:pointer;border:1px solid var(--brd2);color:var(--t3);background:transparent;transition:all .15s;}
+.lchip.on{border-color:var(--a);color:var(--a);background:#ffb30012;}
+.term{background:#010407;border:1px solid var(--brd);border-radius:2px;padding:9px;font-family:var(--mono);font-size:9px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;}
+.tl{line-height:1.5;}.tl.g{color:var(--g);}.tl.a{color:var(--a);}.tl.c{color:var(--c);}.tl.r{color:var(--r);}.tl.d{color:var(--t3);}
+.sp{width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .4s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.tw{overflow-x:auto;}table{width:100%;border-collapse:collapse;}
+th{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:7px;border-bottom:1px solid var(--brd);text-align:left;background:var(--bg2);cursor:pointer;white-space:nowrap;}
+th:hover{color:var(--t2);}td{padding:7px;border-bottom:1px solid var(--brd);font-size:10px;vertical-align:middle;}
+tr:hover td{background:var(--bg2);}tr.tr-top td{background:#ffb3000d;}tr.tr-won td{background:#00e67608;}tr.tr-lost td{background:#ff3d5708;}tr.tr-pend td{background:#ffb3000a;}
+.cb{display:flex;align-items:center;gap:5px;}.cbt{height:3px;border-radius:2px;background:var(--bg4);}.cbf{height:100%;border-radius:2px;}.cbv{font-family:var(--mono);font-size:9px;}
+.pbr{display:flex;align-items:center;gap:6px;margin-bottom:4px;}.pbl{font-family:var(--mono);font-size:9px;width:64px;color:var(--t2);}
+.pbb{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}.pbf{height:100%;border-radius:2px;transition:width .5s;}.pbv{font-family:var(--mono);font-size:9px;width:34px;text-align:right;}
+.rc{background:var(--bg2);border:1px solid var(--brd);border-radius:3px;overflow:hidden;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.rc::before{content:'';display:block;height:2px;background:linear-gradient(90deg,var(--a),var(--c));}
+.rc-h{padding:11px 13px;background:var(--bg3);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.rc-m{font-family:var(--dis);font-size:13px;font-weight:700;letter-spacing:1px;}.rc-l{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px;}
+.rc-b{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--brd);}.sr:last-child{border-bottom:none;}
+.sk{font-family:var(--mono);font-size:8px;color:var(--t3);}.sv{font-family:var(--mono);font-size:9px;text-align:right;}
+.sec{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin:9px 0 5px;}
+.fi-item{display:flex;align-items:flex-start;gap:5px;margin-bottom:4px;font-size:10px;color:var(--t2);}.fi-item::before{content:'>';color:var(--a);flex-shrink:0;}
+.go-b{padding:10px 13px;border-radius:2px;font-family:var(--dis);font-size:9px;letter-spacing:1.5px;display:flex;align-items:center;justify-content:space-between;margin:0 13px 13px;flex-wrap:wrap;gap:8px;}
+.go-y{background:#00e67610;border:1px solid #00e67650;color:var(--g);}.go-n{background:#ff3d5710;border:1px solid #ff3d5750;color:var(--r);}
+.alt-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--brd);font-size:9px;}.alt-row:last-child{border-bottom:none;}
+.scard{background:var(--bg2);border:1px solid var(--brd);border-radius:3px;padding:12px;margin-bottom:8px;}
+.sb{background:var(--bg2);border:1px solid var(--brd);border-radius:3px;padding:12px;text-align:center;}
+.sbv{font-family:var(--dis);font-size:26px;line-height:1;margin-bottom:4px;}.sbl{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;}
+.tier-row{display:grid;grid-template-columns:80px 1fr 52px 52px 52px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--brd);}.tier-row:last-child{border-bottom:none;}
+.tier-bw{display:flex;align-items:center;gap:6px;}.tier-b{height:5px;border-radius:2px;background:var(--bg4);flex:1;overflow:hidden;}.tier-bf{height:100%;border-radius:2px;}
+.curve-wrap{background:var(--bg0);border:1px solid var(--brd);border-radius:2px;padding:10px;overflow-x:auto;}
+.calib-wrap{background:var(--bg0);border:1px solid var(--brd);border-radius:2px;padding:12px;overflow-x:auto;}
+.ib{padding:9px 12px;background:#00e5ff10;border:1px solid #00e5ff28;border-radius:2px;font-family:var(--mono);font-size:9px;color:var(--c);line-height:1.8;}
+.wb{padding:9px 12px;background:#ffb30010;border:1px solid #ffb30028;border-radius:2px;font-family:var(--mono);font-size:9px;color:var(--a);line-height:1.7;}
+.eb{padding:9px 12px;background:#ff3d5710;border:1px solid #ff3d5728;border-radius:2px;font-family:var(--mono);font-size:9px;color:var(--r);}
+.ob{padding:9px 12px;background:#00e67610;border:1px solid #00e67628;border-radius:2px;font-family:var(--mono);font-size:9px;color:var(--g);}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:9px;text-align:center;}
+.ei{font-size:36px;opacity:.2;}.et{font-family:var(--dis);font-size:15px;color:var(--t2);}.es{font-size:9px;color:var(--t3);max-width:260px;line-height:1.7;font-family:var(--mono);}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.rbet{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.stars{color:var(--a);font-size:10px;letter-spacing:2px;}
+.mcard{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--bg2);border:1px solid var(--brd);border-radius:2px;margin-bottom:5px;}
+.mcard-n{font-family:var(--dis);font-size:16px;color:var(--brd2);width:22px;flex-shrink:0;}.mcard-info{flex:1;}
+.mcard-teams{font-family:var(--mono);font-size:11px;font-weight:600;}.mcard-sub{font-size:8px;color:var(--t3);margin-top:2px;font-family:var(--mono);}
+.mcard-form{font-size:8px;color:var(--c);margin-top:2px;font-family:var(--mono);}.mcard-odds{display:flex;gap:3px;flex-wrap:wrap;}
+.och{font-family:var(--mono);font-size:8px;padding:2px 5px;border-radius:2px;background:var(--bg3);border:1px solid var(--brd);color:var(--t2);}
+.del{color:var(--t3);cursor:pointer;font-size:16px;line-height:1;padding:2px 5px;flex-shrink:0;}.del:hover{color:var(--r);}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--brd);}.set-row:last-child{border-bottom:none;}
+.set-l{font-family:var(--mono);font-size:9px;color:var(--t2);}.set-d{font-size:8px;color:var(--t3);margin-top:2px;}.set-row input{width:75px;text-align:right;}
+.src-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-family:var(--mono);font-size:8px;font-weight:700;}
+.src-gemini{background:#00e5ff15;color:var(--c);border:1px solid #00e5ff35;}
+.src-groq{background:#ffb30015;color:var(--a);border:1px solid #ffb30035;}
+.src-web{background:#00e67615;color:var(--g);border:1px solid #00e67635;}
+.install-banner{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#ffb30015;border:1px solid #ffb30040;border-radius:3px;font-family:var(--mono);font-size:9px;color:var(--a);gap:10px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div id="root"><div style="color:var(--a);font-family:monospace;padding:30px;font-size:14px;">Loading QBT v6... (fetching React from CDN ~3s)</div></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── CONSTANTS ─────────────────────────────────────────────────────────────────
+const DATE_ISO   = new Date().toISOString().split("T")[0];
+const TODAY_LONG = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GEMINI_MODEL = "gemini-2.5-flash";
+const LEAGUES = ["Premier League","La Liga","Serie A","Bundesliga","Ligue 1","Champions League","Europa League","Eredivisie","Primeira Liga","Super Lig","MLS","Scottish Premiership","Brasileirao"];
+
+// ── GEMINI API (with Google Search grounding — searches web in real time) ──────
+async function callGemini(apiKey, prompt) {
+  // Gemini 2.5 Flash with Google Search tool = searches real web for live data
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+  const body = {
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    tools: [{ google_search: {} }],  // This makes it search Google in real time
+    generationConfig: {
+      temperature: 0.1,
+      maxOutputTokens: 4000,
+    },
+  };
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) {
+    const e = await r.text();
+    throw new Error(`Gemini ${r.status}: ${e.slice(0, 200)}`);
+  }
+  const d = await r.json();
+  // Extract text from response
+  const text = d.candidates?.[0]?.content?.parts
+    ?.filter(p => p.text)
+    ?.map(p => p.text)
+    ?.join("") || "";
+  const groundingMeta = d.candidates?.[0]?.groundingMetadata;
+  const sources = groundingMeta?.groundingChunks?.map(c => c.web?.uri).filter(Boolean) || [];
+  return { text, sources };
+}
+
+// ── GROQ API (fallback, no web search) ────────────────────────────────────────
+async function callGroq(apiKey, sys, user) {
+  const r = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role: "system", content: sys }, { role: "user", content: user }],
+      temperature: 0.1, max_tokens: 3000,
+      response_format: { type: "json_object" },
+    }),
+  });
+  if (!r.ok) { const e = await r.text(); throw new Error(`Groq ${r.status}: ${e.slice(0, 200)}`); }
+  const d = await r.json();
+  return JSON.parse(d.choices[0].message.content);
+}
+
+// ── PROMPTS ───────────────────────────────────────────────────────────────────
+function buildScanPrompt(leagues) {
+  return `Search Google right now for upcoming football fixtures in the next 7 days for these leagues: ${leagues.join(", ")}.
+
+Today is ${TODAY_LONG} (${DATE_ISO}).
+
+Search for:
+- "[league name] fixtures this week"
+- "[league name] upcoming matches ${DATE_ISO}"
+
+For each match found, also search for current bookmaker odds.
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code blocks):
+{"fixtures":[{"home":"Team Name","away":"Team Name","league":"League Name","date":"YYYY-MM-DD","time":"HH:MM","odds_home":2.10,"odds_draw":3.40,"odds_away":3.50}]}
+
+Find at least 3-5 real upcoming matches per league. Use real team names from current seasons.`;
+}
+
+function buildAnalysisPrompt(m) {
+  return `You are an elite football betting analyst. Search Google right now for the latest information on this match and then provide a complete analysis.
+
+FIXTURE: ${m.home} vs ${m.away}
+LEAGUE: ${m.league}
+DATE: ${m.date} ${m.time || ""}
+BOOKMAKER ODDS: Home=${m.odds_home || m.oddsHome || "unknown"} Draw=${m.odds_draw || m.oddsDraw || "unknown"} Away=${m.odds_away || m.oddsAway || "unknown"}
+
+SEARCH FOR (use Google Search right now):
+1. "${m.home} ${m.away} prediction ${m.date}"
+2. "${m.home} injuries suspensions latest news"  
+3. "${m.away} injuries suspensions latest news"
+4. "${m.home} vs ${m.away} head to head"
+5. "${m.home} form last 5 matches 2025"
+6. "${m.away} form last 5 matches 2025"
+7. "${m.home} ${m.away} odds betting"
+8. "${m.league} table standings 2025"
+
+MATHEMATICAL MODELS TO APPLY:
+- Poisson goal model: P(k)=(lam^k * e^-lam)/k! using estimated xG values
+- Build 0-6 goals matrix, derive H/D/A/Over2.5/BTTS probabilities
+- Remove bookmaker overround: true_prob = implied_prob / sum(all_implied_probs)
+- Edge% = (model_prob - true_prob) * 100
+- EV = P(win)*(odds-1) - P(lose)
+- Quarter Kelly stake: f = ((p*b-q)/b)*0.25 capped at 10% bankroll
+
+Return ONLY a valid JSON object (absolutely no markdown, no text outside the JSON):
+{
+  "match": "${m.home} vs ${m.away}",
+  "league": "${m.league}",
+  "date": "${m.date}",
+  "analysis_summary": "4-5 sentences with specific stats found from web search",
+  "live_data_found": true,
+  "home_xg": 1.45,
+  "away_xg": 1.12,
+  "home_win_prob": 0.46,
+  "draw_prob": 0.27,
+  "away_win_prob": 0.27,
+  "over25_prob": 0.58,
+  "btts_prob": 0.52,
+  "recommended_market": "Home Win",
+  "recommended_selection": "Exact bet description",
+  "recommended_odds": 2.10,
+  "confidence": 68,
+  "edge_pct": 6.8,
+  "ev": 0.071,
+  "predicted_score": "2-1",
+  "key_factors": ["Real factor found online 1", "Real factor 2", "Real factor 3", "Real factor 4", "Real factor 5"],
+  "injury_report": "Current injuries found via web search",
+  "h2h_summary": "H2H from web search",
+  "form_home": "W W D L W",
+  "form_away": "L D W W D",
+  "league_position_home": "4th",
+  "league_position_away": "8th",
+  "risk_level": "LOW",
+  "alternative_bets": [
+    {"selection": "Over 2.5 Goals", "odds": 1.85, "confidence": 61, "edge": 4.2},
+    {"selection": "BTTS Yes", "odds": 1.78, "confidence": 58, "edge": 3.1}
+  ],
+  "warning_flags": [],
+  "data_quality": "HIGH",
+  "search_sources": ["source1.com", "source2.com"]
+}`;
+}
+
+function buildGroqScanPrompt(leagues) {
+  return `You are a football fixture provider. Return real upcoming fixtures for: ${leagues.join(", ")}.
+Today: ${TODAY_LONG} (${DATE_ISO}).
+Return ONLY valid JSON: {"fixtures":[{"home":"Team","away":"Team","league":"League","date":"YYYY-MM-DD","time":"HH:MM","odds_home":2.10,"odds_draw":3.40,"odds_away":3.50,"home_form":"W W D L W","away_form":"D W L W D","home_xg":1.42,"away_xg":1.11}]}`;
+}
+
+const GROQ_ANA_SYS = `You are an elite quantitative football betting analyst.
+MATHS: Poisson P(k)=(lam^k*e^-lam)/k!, 0-6 goals matrix, H/D/A/Over2.5/BTTS. Remove overround. Edge%=(model_prob-true_prob)*100. EV=P(win)*(odds-1)-P(lose). 1/4 Kelly capped 10%.
+Use your training knowledge of these specific teams.
+Return ONLY valid JSON: {"match":"H vs A","league":"str","analysis_summary":"str","home_xg":1.5,"away_xg":1.1,"home_win_prob":0.46,"draw_prob":0.27,"away_win_prob":0.27,"over25_prob":0.58,"btts_prob":0.52,"recommended_market":"Home Win","recommended_selection":"str","recommended_odds":2.10,"confidence":68,"edge_pct":6.8,"ev":0.071,"predicted_score":"2-1","key_factors":["f1","f2","f3","f4","f5"],"injury_report":"str","h2h_summary":"str","form_home":"W W D L W","form_away":"L D W W D","risk_level":"LOW","alternative_bets":[{"selection":"Over 2.5","odds":1.85,"confidence":61,"edge":4.2}],"warning_flags":[],"data_quality":"MEDIUM"}`;
+
+function buildGroqAnaPrompt(m) {
+  return `FIXTURE: ${m.home} vs ${m.away}\nLEAGUE: ${m.league}  DATE: ${m.date}\nODDS: Home=${m.odds_home||m.oddsHome||"?"} Draw=${m.odds_draw||m.oddsDraw||"?"} Away=${m.odds_away||m.oddsAway||"?"}\nFORM: ${m.home_form||"?"} / ${m.away_form||"?"}\nxG: ${m.home_xg||1.35} / ${m.away_xg||1.05}\nApply full Poisson + Kelly analysis.`;
+}
+
+// ── MATHS ─────────────────────────────────────────────────────────────────────
+const pmf=(l,k)=>{if(l<=0)return k===0?1:0;let lp=-l+k*Math.log(l);for(let i=1;i<=k;i++)lp-=Math.log(i);return Math.exp(lp);};
+const kellyCalc=(p,o,f=0.25,cap=0.10)=>{const b=o-1;if(b<=0||p<=0)return 0;const k=(p*b-(1-p))/b;if(k<=0)return 0;return Math.min(k*f,cap)*100;};
+const evCalc=(p,o)=>+(p*(o-1)-(1-p)).toFixed(4);
+
+// ── JSON EXTRACT ──────────────────────────────────────────────────────────────
+function extractJSON(text) {
+  // Try to find JSON in text (Gemini may wrap it in markdown)
+  const clean = text.replace(/```json\n?/g,"").replace(/```\n?/g,"");
+  const match = clean.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  if (!match) throw new Error("No JSON found in response");
+  return JSON.parse(match[0]);
+}
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+const SKEY = "qbt_v6";
+const mkD = () => ({ bankroll:1000, initBankroll:1000, picks:[], bkHist:[{date:DATE_ISO,value:1000}], cfg:{kellyF:0.25,maxPct:0.10,minConf:55,minEdge:3}, geminiKey:"", groqKey:"" });
+const loadSt = () => { try { const r=localStorage.getItem(SKEY); return r?{...mkD(),...JSON.parse(r)}:mkD(); } catch { return mkD(); } };
+const saveSt = s => { try { localStorage.setItem(SKEY,JSON.stringify(s)); } catch {} };
+
+// ── ANALYTICS ─────────────────────────────────────────────────────────────────
+function computeStats(picks) {
+  const s=picks.filter(p=>p.outcome!=="pending");
+  if(!s.length)return null;
+  const wins=s.filter(p=>p.outcome==="won");
+  const staked=s.reduce((a,b)=>a+(b.stake||0),0);
+  const profit=s.reduce((a,b)=>a+(b.pl||0),0);
+  const tiers=[{l:"55-59%",mn:55,mx:59},{l:"60-64%",mn:60,mx:64},{l:"65-69%",mn:65,mx:69},{l:"70-74%",mn:70,mx:74},{l:"75-79%",mn:75,mx:79},{l:"80%+",mn:80,mx:100}];
+  const tierStats=tiers.map(t=>{const sub=s.filter(p=>(p.confidence||0)>=t.mn&&(p.confidence||0)<=t.mx);const w=sub.filter(p=>p.outcome==="won");return{...t,total:sub.length,wins:w.length,rate:sub.length?+(w.length/sub.length*100).toFixed(1):null};});
+  const leagues=[...new Set(s.map(p=>p.league).filter(Boolean))];
+  const leagueStats=leagues.map(lg=>{const sub=s.filter(p=>p.league===lg);const w=sub.filter(p=>p.outcome==="won");const st2=sub.reduce((a,b)=>a+(b.stake||0),0);const pr=sub.reduce((a,b)=>a+(b.pl||0),0);return{league:lg,total:sub.length,wins:w.length,rate:+(w.length/sub.length*100).toFixed(1),roi:st2?+(pr/st2*100).toFixed(1):0,profit:+pr.toFixed(2)};}).sort((a,b)=>b.total-a.total);
+  const calibBuckets={};
+  s.forEach(p=>{const b=Math.floor((p.confidence||50)/10)*10;if(!calibBuckets[b])calibBuckets[b]={total:0,wins:0};calibBuckets[b].total++;if(p.outcome==="won")calibBuckets[b].wins++;});
+  const calibration=Object.entries(calibBuckets).map(([conf,{total,wins}])=>({conf:+conf,total,wins,actual:+(wins/total*100).toFixed(1)})).sort((a,b)=>a.conf-b.conf);
+  let streak=0; const streakType=s[s.length-1]?.outcome;
+  for(let i=s.length-1;i>=0;i--){if(s[i].outcome===streakType)streak++;else break;}
+  let maxW=0,cur=0; s.forEach(p=>{if(p.outcome==="won"){cur++;maxW=Math.max(maxW,cur);}else cur=0;});
+  const pls=s.map(p=>p.pl||0);
+  return{total:s.length,wins:wins.length,losses:s.length-wins.length,pending:picks.filter(p=>p.outcome==="pending").length,winRate:+(wins.length/s.length*100).toFixed(1),staked:+staked.toFixed(2),profit:+profit.toFixed(2),roi:staked?+(profit/staked*100).toFixed(2):0,avgOdds:+(s.reduce((a,b)=>a+(b.odds||0),0)/s.length).toFixed(3),streak,streakType,maxWStreak:maxW,bigWin:Math.max(...pls),bigLoss:Math.min(...pls),tierStats,leagueStats,calibration};
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const cc=c=>c>=70?"var(--g)":c>=55?"var(--a)":"var(--r)";
+const rb=r=>r==="LOW"?"bg":r==="MEDIUM"?"ba":"br";
+const pcl=v=>v>=0?"var(--g)":"var(--r)";
+const mkId=()=>"QBT-"+Date.now().toString(36).toUpperCase();
+const fmtE=v=>v!=null?`E ${(+v).toFixed(2)}`:"E —";
+
+// ── COMPONENTS ────────────────────────────────────────────────────────────────
+function CBar({val,w=52}){return(<div className="cb"><div className="cbt" style={{width:w}}><div className="cbf" style={{width:`${val||0}%`,background:cc(val||0)}}/></div><span className="cbv" style={{color:cc(val||0)}}>{val||0}%</span></div>);}
+function PBar({label,val,color="var(--a)"}){return(<div className="pbr"><span className="pbl">{label}</span><div className="pbb"><div className="pbf" style={{width:`${(val||0)*100}%`,background:color}}/></div><span className="pbv" style={{color}}>{((val||0)*100).toFixed(1)}%</span></div>);}
+function SR({k,v,col}){return(<div className="sr"><span className="sk">{k}</span><span className="sv" style={{color:col||"var(--t)"}}>{v}</span></div>);}
+function Stars({n}){const s=Math.min(5,Math.max(0,n||0));return <span className="stars">{"★".repeat(s)}{"☆".repeat(5-s)}</span>;}
+
+function BkCurve({hist}){
+  if(!hist||hist.length<2)return <div style={{padding:20,fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)",textAlign:"center"}}>Save more picks to see curve</div>;
+  const vals=hist.map(h=>h.value);
+  const mn=Math.min(...vals)*0.97,mx=Math.max(...vals)*1.03;
+  const W=560,H=80,p=10;
+  const x=i=>p+(i/(hist.length-1))*(W-p*2);
+  const y=v=>H-p-((v-mn)/(mx-mn||1))*(H-p*2);
+  const path="M"+hist.map((h,i)=>`${x(i)},${y(h.value)}`).join(" L");
+  return(<div className="curve-wrap">
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`}>
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--a)" stopOpacity="0.3"/><stop offset="100%" stopColor="var(--a)" stopOpacity="0"/></linearGradient></defs>
+      <line x1={p} y1={y(hist[0].value)} x2={W-p} y2={y(hist[0].value)} stroke="var(--brd)" strokeWidth="1" strokeDasharray="3,3"/>
+      <path d={path+` L${x(hist.length-1)},${H} L${p},${H}`} fill="url(#cg)"/>
+      <path d={path} fill="none" stroke="var(--a)" strokeWidth="1.5"/>
+      {hist.map((h,i)=><circle key={i} cx={x(i)} cy={y(h.value)} r="2.5" fill="var(--a)" opacity="0.8"/>)}
+    </svg>
+    <div style={{display:"flex",justifyContent:"space-between",fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)",marginTop:4}}>
+      <span>{hist[0]?.date}  E{vals[0].toFixed(0)}</span>
+      <span style={{color:"var(--a)",fontSize:10}}>E{vals[vals.length-1].toFixed(2)}</span>
+      <span>{hist[hist.length-1]?.date}</span>
+    </div>
+  </div>);
+}
+
+function CalibChart({data}){
+  if(!data||!data.length)return <div style={{padding:20,fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)",textAlign:"center"}}>Need more settled picks for calibration</div>;
+  const W=400,H=200,p=32;
+  const tx=v=>p+(v/100)*(W-p*2),ty=v=>H-p-(v/100)*(H-p*2);
+  return(<div className="calib-wrap">
+    <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)",marginBottom:6,lineHeight:1.7}}>
+      AI says 70% confidence → does it actually win 70% of the time?<br/>Dots above diagonal = underconfident. Below = overconfident. On line = perfect calibration.
+    </div>
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`}>
+      {[25,50,75,100].map(v=>(<g key={v}>
+        <line x1={p} y1={ty(v)} x2={W-p} y2={ty(v)} stroke="var(--brd)" strokeWidth="0.5"/>
+        <text x={p-4} y={ty(v)+3} textAnchor="end" fill="var(--t3)" fontSize="7" fontFamily="Share Tech Mono">{v}%</text>
+        <line x1={tx(v)} y1={p} x2={tx(v)} y2={H-p} stroke="var(--brd)" strokeWidth="0.5"/>
+        <text x={tx(v)} y={H-p+10} textAnchor="middle" fill="var(--t3)" fontSize="7" fontFamily="Share Tech Mono">{v}%</text>
+      </g>))}
+      <line x1={tx(0)} y1={ty(0)} x2={tx(100)} y2={ty(100)} stroke="var(--brd2)" strokeWidth="1" strokeDasharray="4,3"/>
+      <text x={tx(82)} y={ty(77)} fill="var(--t3)" fontSize="7" fontFamily="Share Tech Mono">perfect</text>
+      {data.map((d,i)=>{const delta=d.actual-d.conf;const col=delta>5?"var(--g)":delta<-5?"var(--r)":"var(--a)";return(<g key={i}>
+        <circle cx={tx(d.conf)} cy={ty(d.actual)} r={Math.min(12,Math.max(5,d.total*2))} fill={col} fillOpacity="0.6" stroke={col} strokeWidth="1"/>
+        <text x={tx(d.conf)} y={ty(d.actual)-9} textAnchor="middle" fill={col} fontSize="8" fontFamily="Share Tech Mono">{d.actual}%</text>
+        <text x={tx(d.conf)} y={ty(d.actual)+14} textAnchor="middle" fill="var(--t3)" fontSize="7" fontFamily="Share Tech Mono">n={d.total}</text>
+      </g>);})}
+    </svg>
+  </div>);
+}
+
+function SettleCard({pick,onMark}){
+  const [score,setScore]=useState("");
+  const winPL=+((pick.odds-1)*(pick.stake||0)).toFixed(2);
+  return(<div className="scard">
+    <div style={{display:"flex",justifyContent:"space-between",marginBottom:8,flexWrap:"wrap",gap:8}}>
+      <div>
+        <div style={{fontFamily:"var(--mono)",fontSize:12,fontWeight:600}}>{pick.match}</div>
+        <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)",marginTop:3}}>
+          {pick.league} · {pick.date} · <span style={{color:"var(--a)"}}>{pick.selection}</span> @ {pick.odds}
+        </div>
+        <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)",marginTop:2}}>
+          Conf: {pick.confidence}% · Stake: {fmtE(pick.stake)} · Predicted: {pick.predictedScore||"?"}
+          {pick.engine&&<span style={{marginLeft:8}}> via <span className={`src-badge src-${pick.engine}`}>{pick.engine==="gemini"?"Gemini+Search":"Groq"}</span></span>}
+        </div>
+      </div>
+      <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>{pick.savedAt?.slice(0,10)}</div>
+    </div>
+    <div className="row">
+      <input style={{width:80}} placeholder="score e.g. 2-1" value={score} onChange={e=>setScore(e.target.value)}/>
+      <button className="btn b-gr b-sm" onClick={()=>onMark(pick.id,"won",score)}>WON +E{winPL.toFixed(2)}</button>
+      <button className="btn b-r  b-sm" onClick={()=>onMark(pick.id,"lost",score)}>LOST -E{(pick.stake||0).toFixed(2)}</button>
+    </div>
+  </div>);
+}
+
+function InlineSettle({pick,onMark}){
+  const [s,setS]=useState("");
+  return(<div className="row">
+    <input style={{width:52,fontSize:9,padding:"3px 5px"}} placeholder="2-1" value={s} onChange={e=>setS(e.target.value)}/>
+    <button className="btn b-gr" style={{padding:"3px 6px",fontSize:7}} onClick={()=>onMark(pick.id,"won",s)}>W</button>
+    <button className="btn b-r"  style={{padding:"3px 6px",fontSize:7}} onClick={()=>onMark(pick.id,"lost",s)}>L</button>
+  </div>);
+}
+
+function ResultCard({res,risk,onSave,engine}){
+  const stars=Math.min(5,Math.max(0,Math.round((res.edge_pct||0)/3)));
+  const isLive=engine==="gemini"&&res.live_data_found;
+  return(<div className="rc">
+    <div className="rc-h">
+      <div>
+        <div className="rc-m">{res.match}</div>
+        <div className="rc-l">{res.league} · {res.date}</div>
+      </div>
+      <div className="row">
+        {engine==="gemini"?<span className="src-badge src-gemini">Gemini + Google Search</span>:<span className="src-badge src-groq">Groq (no search)</span>}
+        {isLive&&<span className="src-badge src-web">LIVE DATA</span>}
+        <span className={`bdg ${rb(res.risk_level)}`}>{res.risk_level}</span>
+      </div>
+    </div>
+    <div className="rc-b">
+      <div>
+        <div className="sec">Recommendation</div>
+        <SR k="SELECTION"    v={res.recommended_selection} col="var(--a)"/>
+        <SR k="MARKET"       v={res.recommended_market}    col="var(--c)"/>
+        <SR k="ODDS"         v={res.recommended_odds}      col="var(--a)"/>
+        <SR k="PRED SCORE"   v={res.predicted_score||"?"}  col="var(--c)"/>
+        <SR k="CONFIDENCE"   v={<CBar val={res.confidence||0}/>}/>
+        <SR k="EDGE"         v={`${(res.edge_pct||0)>0?"+":""}${(res.edge_pct||0).toFixed(1)}%`} col={(res.edge_pct||0)>0?"var(--g)":"var(--r)"}/>
+        <SR k="EV/UNIT"      v={`${(risk.ev||0)>=0?"+":""}${(risk.ev||0).toFixed(4)}`}           col={(risk.ev||0)>=0?"var(--g)":"var(--r)"}/>
+        <SR k="KELLY %"      v={`${risk.kelly.toFixed(2)}% bankroll`} col="var(--pu)"/>
+        <SR k="STAKE"        v={fmtE(risk.stake)}                     col="var(--a)"/>
+        <SR k="VALUE"        v={<Stars n={stars}/>}/>
+        {res.league_position_home&&<SR k="LEAGUE POS" v={`${res.league_position_home} vs ${res.league_position_away}`} col="var(--t2)"/>}
+        <div className="sec">Probabilities</div>
+        <PBar label="Home Win" val={res.home_win_prob} color="var(--a)"/>
+        <PBar label="Draw"     val={res.draw_prob}     color="var(--b)"/>
+        <PBar label="Away Win" val={res.away_win_prob} color="var(--c)"/>
+        <PBar label="Over 2.5" val={res.over25_prob}   color="var(--g)"/>
+        <PBar label="BTTS Yes" val={res.btts_prob}     color="var(--pu)"/>
+        <div className="sec">xG</div>
+        <div style={{display:"flex",justifyContent:"center",gap:20,padding:"7px 0"}}>
+          {[{v:res.home_xg,l:"HOME xG",col:"var(--a)"},{v:res.away_xg,l:"AWAY xG",col:"var(--c)"}].map(({v,l,col},i)=>(
+            <div key={i} style={{textAlign:"center"}}>
+              <div style={{fontFamily:"var(--dis)",fontSize:26,color:col,lineHeight:1}}>{v||"?"}</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)",marginTop:3}}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="sec">Form & Intel</div>
+        <div style={{fontFamily:"var(--mono)",fontSize:9,marginBottom:8}}>
+          <div style={{color:"var(--t3)",marginBottom:2}}>HOME LAST 5</div>
+          <div style={{letterSpacing:3,fontSize:12}}>{res.form_home||"—"}</div>
+          <div style={{color:"var(--t3)",marginTop:6,marginBottom:2}}>AWAY LAST 5</div>
+          <div style={{letterSpacing:3,fontSize:12}}>{res.form_away||"—"}</div>
+        </div>
+        {res.h2h_summary&&res.h2h_summary!=="none"&&<div style={{marginBottom:8}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)",marginBottom:2}}>H2H (from web search)</div>
+          <div style={{fontSize:10,color:"var(--t2)",lineHeight:1.5}}>{res.h2h_summary}</div>
+        </div>}
+        {res.injury_report&&res.injury_report.toLowerCase()!=="none"&&<div style={{marginBottom:8}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--r)",marginBottom:2}}>INJURIES (live)</div>
+          <div style={{fontSize:10,color:"var(--t2)",lineHeight:1.5}}>{res.injury_report}</div>
+        </div>}
+        <div className="sec">Key Factors</div>
+        {(res.key_factors||[]).map((f,i)=><div key={i} className="fi-item">{f}</div>)}
+        {(res.alternative_bets||[]).length>0&&<>
+          <div className="sec">Alt Markets</div>
+          {res.alternative_bets.map((a,i)=>(
+            <div key={i} className="alt-row">
+              <span style={{color:"var(--t2)"}}>{a.selection}</span>
+              <div className="row"><CBar val={a.confidence||0} w={32}/><span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--a)"}}>@ {a.odds}</span>{(a.edge||0)>0&&<span className="bdg bg">+{(+a.edge).toFixed(1)}%</span>}</div>
+            </div>
+          ))}
+        </>}
+        {(res.warning_flags||[]).filter(Boolean).length>0&&<>
+          <div className="sec" style={{color:"var(--r)"}}>Warnings</div>
+          {res.warning_flags.filter(Boolean).map((w,i)=><div key={i} style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--r)",marginBottom:3}}>[!] {w}</div>)}
+        </>}
+        <div className="sec">Analysis {isLive&&<span style={{color:"var(--g)",fontSize:7}}>— sourced from live web search</span>}</div>
+        <div style={{fontSize:10,color:"var(--t2)",lineHeight:1.7}}>{res.analysis_summary}</div>
+        {(res.search_sources||[]).length>0&&<div style={{marginTop:6,fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)"}}>Sources: {res.search_sources.slice(0,3).join(" · ")}</div>}
+      </div>
+    </div>
+    <div className={`go-b ${risk.go?"go-y":"go-n"}`}>
+      <div>{risk.go?`BET >> ${fmtE(risk.stake)} @ ${res.recommended_odds} | Kelly ${risk.kelly.toFixed(2)}%`:`NO BET | ${risk.reasons.slice(0,2).join(" | ")}`}</div>
+      {risk.go&&<button className="btn b-gr b-sm" onClick={()=>onSave(res,risk,engine)}>+ Save Pick</button>}
+    </div>
+  </div>);
+}
+
+// ── MAIN APP ──────────────────────────────────────────────────────────────────
+function App(){
+  const [st,setSt]       = useState(null);
+  const [tab,setTab]     = useState("scan");
+  const [selL,setSelL]   = useState(["Premier League","La Liga","Serie A","Bundesliga"]);
+  const [queue,setQueue] = useState([]);
+  const [results,setResults] = useState([]);
+  const [logs,setLogs]   = useState([]);
+  const [busy,setBusy]   = useState(false);
+  const [curMsg,setCur]  = useState("");
+  const [gemKeyIn,setGKI]= useState("");
+  const [groqKeyIn,setRKI]=useState("");
+  const [err,setErr]     = useState("");
+  const [flash,setFlash] = useState("");
+  const [sortK,setSortK] = useState("confidence");
+  const [sortD,setSortD] = useState(-1);
+  const [fo,setFO]       = useState("all");
+  const [fl,setFL]       = useState("all");
+  const [installPrompt,setInstall] = useState(null);
+  const [mf,setMf]       = useState({home:"",away:"",league:"",date:DATE_ISO,oddsHome:"",oddsDraw:"",oddsAway:"",homeXG:"1.35",awayXG:"1.05",notes:""});
+  const logRef = useRef(null);
+
+  useEffect(()=>{ setSt(loadSt()); },[]);
+  useEffect(()=>{
+    const h=e=>{e.preventDefault();setInstall(e);};
+    window.addEventListener("beforeinstallprompt",h);
+    return()=>window.removeEventListener("beforeinstallprompt",h);
+  },[]);
+
+  const persist = useCallback(u=>setSt(p=>{const n={...p,...u};saveSt(n);return n;}),[]);
+  const log = useCallback((m,t="d")=>{setLogs(p=>[...p,{m,t}]);setTimeout(()=>{if(logRef.current)logRef.current.scrollTop=logRef.current.scrollHeight;},30);},[]);
+  const msg = (m,ms=5000)=>{setFlash(m);setTimeout(()=>setFlash(""),ms);};
+
+  const gemKey  = st?.geminiKey||"";
+  const groqKey = st?.groqKey||"";
+  const hasAnyKey = gemKey||groqKey;
+
+  // ── SCAN ────────────────────────────────────────────────────────
+  async function scan(){
+    if(!hasAnyKey||!selL.length)return;
+    setBusy(true);setLogs([]);setErr("");
+    const useGemini = !!gemKey;
+    log(`Engine: ${useGemini?"Gemini 2.5 Flash + Google Search (LIVE DATA)":"Groq Llama 3.3-70B (training data)"}`,useGemini?"c":"a");
+    log(`Scanning: ${selL.join(", ")}...`,"a");
+    try {
+      let fixtures=[];
+      if(useGemini){
+        log("Gemini searching Google for real upcoming fixtures...","c");
+        const {text} = await callGemini(gemKey, buildScanPrompt(selL));
+        log("Parsing fixtures from live search results...","d");
+        const data = extractJSON(text);
+        fixtures = (data.fixtures||[]).map((f,i)=>({...f,id:Date.now()+i,_engine:"gemini"}));
+      } else {
+        const data = await callGroq(groqKey, "Return JSON only.", buildGroqScanPrompt(selL));
+        fixtures = (data.fixtures||[]).map((f,i)=>({...f,id:Date.now()+i,_engine:"groq"}));
+      }
+      if(!fixtures.length) throw new Error("No fixtures found. Try different leagues.");
+      setQueue(q=>[...q,...fixtures]);
+      log(`${fixtures.length} fixtures loaded into queue.`,"g");
+      setTimeout(()=>setTab("queue"),700);
+    }catch(e){log(`ERROR: ${e.message}`,"r");setErr(e.message);}
+    setBusy(false);
+  }
+
+  function addManual(){
+    if(!mf.home.trim()||!mf.away.trim())return;
+    setQueue(q=>[...q,{id:Date.now(),home:mf.home,away:mf.away,league:mf.league||"Football",date:mf.date,time:"",odds_home:mf.oddsHome||null,odds_draw:mf.oddsDraw||null,odds_away:mf.oddsAway||null,home_xg:parseFloat(mf.homeXG)||1.35,away_xg:parseFloat(mf.awayXG)||1.05,home_form:"",away_form:"",notes:mf.notes,_engine:gemKey?"gemini":"groq"}]);
+    setMf(f=>({...f,home:"",away:"",oddsHome:"",oddsDraw:"",oddsAway:"",notes:""}));
+  }
+
+  // ── ANALYSE ──────────────────────────────────────────────────────
+  async function analyseAll(){
+    if(!queue.length||!hasAnyKey)return;
+    setBusy(true);setLogs([]);setErr("");setResults([]);
+    const useGemini = !!gemKey;
+    log(`QBT v6 Neural Engine starting...`,"g");
+    log(`Primary: ${useGemini?"Gemini 2.5 Flash + Google Search (LIVE WEB DATA)":"Groq Llama 3.3-70B (training knowledge)"}`,"c");
+    log(`${queue.length} match(es) queued`,"d");
+    const out=[];
+    for(const m of queue){
+      setCur(`${m.home} vs ${m.away}`);
+      log(`\nANALYSING: ${m.home} vs ${m.away} [${m.league}]`,"a");
+      let res=null; let engine="unknown";
+      try{
+        if(useGemini){
+          log(`  Gemini searching Google: injuries, form, odds, H2H...`,"c");
+          const {text, sources} = await callGemini(gemKey, buildAnalysisPrompt(m));
+          log(`  Parsing AI response + web sources...`,"d");
+          res = extractJSON(text);
+          if(sources.length) res.search_sources = sources;
+          res.live_data_found = true;
+          engine = "gemini";
+          log(`  Live sources found: ${sources.length}  Conf:${res.confidence}%`,"g");
+        } else {
+          log(`  Groq analysing from training data...`,"a");
+          res = await callGroq(groqKey, GROQ_ANA_SYS, buildGroqAnaPrompt(m));
+          res.live_data_found = false;
+          engine = "groq";
+          log(`  Conf:${res.confidence}%`,"g");
+        }
+        const p=res.home_win_prob||0.33, o=parseFloat(res.recommended_odds)||2.0;
+        const cfg=st?.cfg||{};
+        const k=kellyCalc(p,o,cfg.kellyF||0.25,cfg.maxPct||0.10);
+        const sk=(st?.bankroll||1000)*k/100;
+        const ev_=evCalc(p,o);
+        const minC=cfg.minConf||55, minE=cfg.minEdge||3;
+        const reasons=[]; let go=true;
+        if((res.confidence||0)<minC){go=false;reasons.push(`Conf<${minC}%`);}
+        if((res.edge_pct||0)<minE){go=false;reasons.push(`Edge<${minE}%`);}
+        if(k===0){go=false;reasons.push("No Kelly edge");}
+        out.push({res:{...res,date:m.date,league:m.league||res.league},risk:{kelly:k,stake:+sk.toFixed(2),ev:ev_,go,reasons},engine});
+        log(`  Edge:${(res.edge_pct||0).toFixed(1)}% Kelly:${k.toFixed(2)}% → ${go?"BET":"SKIP"}`,(go&&k>0)?"g":"r");
+      }catch(e){
+        log(`  ERROR: ${e.message}`,"r");
+        // If Gemini fails, try Groq as fallback
+        if(useGemini&&groqKey){
+          log(`  Falling back to Groq...`,"a");
+          try{
+            res=await callGroq(groqKey,GROQ_ANA_SYS,buildGroqAnaPrompt(m));
+            engine="groq";
+            const p=res.home_win_prob||0.33,o=parseFloat(res.recommended_odds)||2.0;
+            const cfg=st?.cfg||{};
+            const k=kellyCalc(p,o,cfg.kellyF||0.25,cfg.maxPct||0.10);
+            const sk=(st?.bankroll||1000)*k/100;
+            const ev_=evCalc(p,o);
+            const reasons=[]; let go=true;
+            if((res.confidence||0)<(cfg.minConf||55)){go=false;reasons.push(`Conf<${cfg.minConf||55}%`);}
+            if((res.edge_pct||0)<(cfg.minEdge||3)){go=false;reasons.push(`Edge<${cfg.minEdge||3}%`);}
+            out.push({res:{...res,date:m.date,league:m.league||res.league},risk:{kelly:k,stake:+sk.toFixed(2),ev:ev_,go,reasons},engine});
+            log(`  Groq fallback OK. Conf:${res.confidence}%`,"g");
+          }catch(e2){log(`  Groq fallback also failed: ${e2.message}`,"r");setErr(e2.message);}
+        } else {
+          setErr(e.message);
+        }
+      }
+    }
+    out.sort((a,b)=>(b.res.confidence||0)-(a.res.confidence||0));
+    setResults(out);setCur("");setBusy(false);
+    const geminiCount=out.filter(o=>o.engine==="gemini").length;
+    const groqCount=out.filter(o=>o.engine==="groq").length;
+    log(`\nDone. ${out.length} predictions (${geminiCount} with live web data, ${groqCount} training only).`,"g");
+    setTimeout(()=>setTab("results"),700);
+  }
+
+  function savePick(res,risk,engine){
+    if(!st)return;
+    const exists=st.picks.find(p=>p.match===res.match&&p.date===res.date&&p.selection===res.recommended_selection);
+    if(exists){msg("Already saved!");return;}
+    const pick={id:mkId(),savedAt:new Date().toISOString(),match:res.match,league:res.league,date:res.date,selection:res.recommended_selection,market:res.recommended_market,odds:res.recommended_odds||2.0,confidence:res.confidence||0,edge:res.edge_pct||0,predictedScore:res.predicted_score||"?",stake:risk.stake,kelly:risk.kelly,ev:risk.ev,outcome:"pending",actualScore:"",pl:0,riskLevel:res.risk_level,engine,liveData:!!res.live_data_found};
+    const newBR=+(st.bankroll-risk.stake).toFixed(2);
+    const newHist=[...st.bkHist,{date:DATE_ISO,value:newBR}];
+    persist({picks:[...st.picks,pick],bankroll:newBR,bkHist:newHist});
+    msg(`Saved: ${pick.id}  ${fmtE(risk.stake)} @ ${pick.odds} | ${engine==="gemini"?"LIVE DATA":"Training data"}`);
+    setTab("picks");
+  }
+
+  function markOutcome(pickId,outcome,actualScore){
+    if(!st)return;
+    const picks=st.picks.map(p=>{
+      if(p.id!==pickId)return p;
+      const won=outcome==="won";
+      const pl=won?+((p.odds-1)*p.stake).toFixed(2):-p.stake;
+      return{...p,outcome,actualScore,pl,settledAt:new Date().toISOString()};
+    });
+    const pick=picks.find(p=>p.id===pickId);
+    const newBR=+(st.bankroll+pick.pl).toFixed(2);
+    const newHist=[...st.bkHist,{date:DATE_ISO,value:newBR}];
+    persist({picks,bankroll:newBR,bkHist:newHist});
+    msg(`${pickId} → ${outcome.toUpperCase()}  P/L: E${pick.pl>=0?"+":""}${pick.pl.toFixed(2)}`);
+  }
+
+  const sorted=[...results].sort((a,b)=>{const va=a.res[sortK]??0,vb=b.res[sortK]??0;return sortD*(va>vb?1:va<vb?-1:0);});
+  const TH=({col,lbl})=><th onClick={()=>{setSortK(col);setSortD(d=>sortK===col?-d:-1);}}>{lbl}{sortK===col?(sortD>0?" ^":" v"):""}</th>;
+  const allLeagues=st?["all",...new Set(st.picks.map(p=>p.league).filter(Boolean))]:["all"];
+  const filteredPicks=(st?.picks||[]).filter(p=>{if(fo!=="all"&&p.outcome!==fo)return false;if(fl!=="all"&&p.league!==fl)return false;return true;});
+  const acc=st?computeStats(st.picks):null;
+  const health=()=>{if(!st)return{l:"LOADING",col:"var(--t3)"};const r=st.bankroll/(st.initBankroll||1);if(r>=1.2)return{l:"EXCELLENT",col:"var(--g)"};if(r>=1.0)return{l:"GOOD",col:"var(--g)"};if(r>=0.8)return{l:"CAUTION",col:"var(--a)"};return{l:"DANGER",col:"var(--r)"};};
+  const h=health();
+  const pendingCount=(st?.picks||[]).filter(p=>p.outcome==="pending").length;
+
+  if(!st)return <div style={{color:"var(--a)",fontFamily:"monospace",padding:30}}>Loading...</div>;
+
+  return(<div className="app">
+    {installPrompt&&<div className="install-banner">
+      <span>Install QBT as a desktop / mobile app — works offline!</span>
+      <button className="btn b-a b-sm" onClick={()=>{installPrompt.prompt();setInstall(null);}}>Install</button>
+    </div>}
+
+    <header className="hdr">
+      <div className="row"><span className="logo">QBT</span><span className="logo-s">v6 — LIVE WEB SEARCH EDITION</span></div>
+      <div className="hdr-r">
+        <div><span className="bkr-l">BANKROLL</span><span className="bkr-v">E {(st.bankroll||0).toFixed(2)}</span></div>
+        {acc&&<div><span className="bkr-l">WIN RATE</span><span className="bkr-v" style={{color:acc.winRate>=50?"var(--g)":"var(--r)"}}>{acc.winRate}%</span></div>}
+        <div className="chip-s">
+          <span className="dot" style={{background:gemKey?"var(--c)":groqKey?"var(--a)":"var(--r)"}}/>
+          <span style={{color:gemKey?"var(--c)":groqKey?"var(--a)":"var(--r)"}}>{gemKey?"GEMINI+SEARCH":groqKey?"GROQ":"NO KEY"}</span>
+        </div>
+      </div>
+    </header>
+
+    <nav className="tabs">
+      {[{k:"scan",l:"Scan"},{k:"manual",l:"Manual"},{k:"queue",l:"Queue",n:queue.length},{k:"results",l:"Results",n:results.length},{k:"picks",l:"Picks",n:pendingCount||undefined},{k:"history",l:"History",n:(st.picks||[]).length||undefined},{k:"accuracy",l:"Accuracy"},{k:"calib",l:"Calibration"},{k:"bkroll",l:"Bankroll"},{k:"setup",l:"Setup"}]
+        .map(({k,l,n})=>(
+          <button key={k} className={`tab${tab===k?" on":""}`} onClick={()=>setTab(k)}>
+            {l}{n>0&&<span className="tn">{n}</span>}
+          </button>
+        ))}
+    </nav>
+
+    <div className="pg">
+      {flash&&<div className="ob">{flash}</div>}
+      {err&&<div className="eb">[!] {err} <span style={{cursor:"pointer",marginLeft:8,color:"var(--a)"}} onClick={()=>setErr("")}>×</span></div>}
+
+      {!hasAnyKey&&tab!=="setup"&&<div className="wb">
+        [!] No API keys configured. Go to the <button className="btn b-a b-sm" style={{marginLeft:6}} onClick={()=>setTab("setup")}>Setup tab</button> to add your free keys.
+      </div>}
+
+      {/* ═══ SCAN ═══════════════════════════════════════════════════ */}
+      {tab==="scan"&&<>
+        <div className="pnl">
+          <div className="ph">
+            <span className="pt">Auto-Scan Fixtures</span>
+            {gemKey?<span className="src-badge src-gemini">Gemini + Google Search (LIVE)</span>:<span className="src-badge src-groq">Groq (training data)</span>}
+          </div>
+          <div className="pb">
+            {gemKey&&<div className="ob" style={{marginBottom:10}}>
+              Gemini mode: searches Google in real time for today's injuries, current form, live odds, and actual upcoming fixtures.
+            </div>}
+            <div className="lchips">
+              {LEAGUES.map(lg=><button key={lg} className={`lchip${selL.includes(lg)?" on":""}`} onClick={()=>setSelL(p=>p.includes(lg)?p.filter(x=>x!==lg):[...p,lg])}>{lg}</button>)}
+            </div>
+            <div className="row mt8">
+              <button className="btn b-a" onClick={scan} disabled={busy||!hasAnyKey||!selL.length}>{busy&&tab==="scan"?<><div className="sp"/>Scanning...</>:">> Find Fixtures"}</button>
+              <button className="btn b-g b-sm" onClick={()=>setSelL(LEAGUES)}>All</button>
+              <button className="btn b-g b-sm" onClick={()=>setSelL([])}>None</button>
+            </div>
+            {logs.length>0&&<div className="term" ref={logRef}>{logs.map((l,i)=><div key={i} className={`tl ${l.t}`}>{l.m}</div>)}</div>}
+          </div>
+        </div>
+        <div className="ib">
+          [i] WORKFLOW:<br/>
+          1. Scan → Queue → Analyse All → Results → Save Picks<br/>
+          2. After match → Picks tab → enter score → WON/LOST<br/>
+          3. Accuracy + Calibration tabs track AI performance over time
+        </div>
+      </>}
+
+      {/* ═══ MANUAL ══════════════════════════════════════════════════ */}
+      {tab==="manual"&&<div className="pnl">
+        <div className="ph"><span className="pt">Manual Entry</span></div>
+        <div className="pb">
+          <div className="g2 mt8">
+            <div className="fg"><label className="lbl">Home *</label><input placeholder="Arsenal" value={mf.home} onChange={e=>setMf(f=>({...f,home:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Away *</label><input placeholder="Chelsea" value={mf.away} onChange={e=>setMf(f=>({...f,away:e.target.value}))}/></div>
+          </div>
+          <div className="g4 mt8">
+            <div className="fg"><label className="lbl">League</label><input placeholder="Premier League" value={mf.league} onChange={e=>setMf(f=>({...f,league:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Date</label><input type="date" value={mf.date} onChange={e=>setMf(f=>({...f,date:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Home xG</label><input type="number" step=".01" placeholder="1.35" value={mf.homeXG} onChange={e=>setMf(f=>({...f,homeXG:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Away xG</label><input type="number" step=".01" placeholder="1.05" value={mf.awayXG} onChange={e=>setMf(f=>({...f,awayXG:e.target.value}))}/></div>
+          </div>
+          <div className="g4 mt8">
+            <div className="fg"><label className="lbl">Home Odds</label><input type="number" step=".01" placeholder="2.10" value={mf.oddsHome} onChange={e=>setMf(f=>({...f,oddsHome:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Draw Odds</label><input type="number" step=".01" placeholder="3.40" value={mf.oddsDraw} onChange={e=>setMf(f=>({...f,oddsDraw:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Away Odds</label><input type="number" step=".01" placeholder="3.50" value={mf.oddsAway} onChange={e=>setMf(f=>({...f,oddsAway:e.target.value}))}/></div>
+            <div className="fg"><label className="lbl">Notes</label><input placeholder="injuries, context..." value={mf.notes} onChange={e=>setMf(f=>({...f,notes:e.target.value}))}/></div>
+          </div>
+          <button className="btn b-a mt8" onClick={addManual} disabled={!mf.home.trim()||!mf.away.trim()}>+ Add to Queue</button>
+        </div>
+      </div>}
+
+      {/* ═══ QUEUE ═══════════════════════════════════════════════════ */}
+      {tab==="queue"&&<div className="pnl">
+        <div className="ph">
+          <span className="pt">Queue <span style={{color:"var(--a)"}}>({queue.length})</span></span>
+          <div className="row">
+            <button className="btn b-g b-sm" onClick={()=>setQueue([])}>Clear</button>
+            <button className="btn b-a" onClick={analyseAll} disabled={busy||!hasAnyKey||!queue.length}>
+              {busy?<><div className="sp"/>Analysing: {curMsg}...</>:`>> Analyse All ${queue.length}`}
+            </button>
+          </div>
+        </div>
+        <div className="pb">
+          {queue.length===0?<div className="empty"><div className="ei">⚽</div><div className="et">Queue Empty</div><div className="es">Use Scan tab to find fixtures.</div></div>:<>
+            {queue.map((m,i)=>(
+              <div key={m.id||i} className="mcard">
+                <div className="mcard-n">{i+1}</div>
+                <div className="mcard-info">
+                  <div className="mcard-teams">{m.home} <span style={{color:"var(--t3)"}}>vs</span> {m.away}</div>
+                  <div className="mcard-sub">{m.league} · {m.date}</div>
+                  {m.home_form&&<div className="mcard-form">Form: {m.home_form} / {m.away_form}</div>}
+                </div>
+                <div className="mcard-odds">
+                  {m.odds_home&&<span className="och">1:{m.odds_home}</span>}
+                  {m.odds_draw&&<span className="och">X:{m.odds_draw}</span>}
+                  {m.odds_away&&<span className="och">2:{m.odds_away}</span>}
+                  {!m.odds_home&&<span className="och" style={{color:"var(--t3)"}}>odds: AI estimates</span>}
+                </div>
+                <span className="del" onClick={()=>setQueue(q=>q.filter((_,j)=>j!==i))}>×</span>
+              </div>
+            ))}
+            {busy&&<div className="term" ref={logRef}>{logs.map((l,i)=><div key={i} className={`tl ${l.t}`}>{l.m}</div>)}</div>}
+          </>}
+        </div>
+      </div>}
+
+      {/* ═══ RESULTS ════════════════════════════════════════════════ */}
+      {tab==="results"&&<>
+        {results.length===0?<div className="pnl"><div className="empty"><div className="ei">📊</div><div className="et">No Predictions Yet</div><div className="es">Scan → Queue → Analyse All</div></div></div>:<>
+          <div className="rbet">
+            <div className="row">
+              <span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>{results.length} predictions</span>
+              <span className="src-badge src-gemini">{results.filter(r=>r.engine==="gemini").length} live</span>
+              <span className="src-badge src-groq">{results.filter(r=>r.engine==="groq").length} training</span>
+            </div>
+            <button className="btn b-g b-sm" onClick={()=>{
+              const H=["#","Match","League","Selection","Conf%","Edge%","Kelly%","Stake","Risk","Score","GO","Engine","LiveData"];
+              const rows=sorted.map(({res,risk,engine},i)=>[i+1,res.match,res.league,res.recommended_selection,res.confidence,res.edge_pct,risk.kelly.toFixed(2),risk.stake.toFixed(2),res.risk_level,res.predicted_score,risk.go?"YES":"NO",engine,res.live_data_found?"YES":"NO"]);
+              const csv=[H,...rows].map(r=>r.map(v=>`"${v??""}"` ).join(",")).join("\n");
+              Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([csv],{type:"text/csv"})),download:`QBT_${DATE_ISO}.csv`}).click();
+            }}>CSV</button>
+          </div>
+          <div className="pnl">
+            <div className="ph"><span className="pt">Spreadsheet ({results.length})</span></div>
+            <div className="tw"><table>
+              <thead><tr><th>#</th><TH col="match" lbl="Match"/><TH col="recommended_selection" lbl="Selection"/><TH col="confidence" lbl="Conf%"/><TH col="edge_pct" lbl="Edge%"/><th>Kelly%</th><th>Stake</th><TH col="risk_level" lbl="Risk"/><th>Score</th><th>Engine</th><th>GO</th></tr></thead>
+              <tbody>
+                {sorted.map(({res,risk,engine},i)=>(
+                  <tr key={i} className={i<3?"tr-top":""}>
+                    <td style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>{i+1}{i<3&&<span className="bdg ba" style={{marginLeft:3,fontSize:7}}>TOP</span>}</td>
+                    <td><div style={{fontFamily:"var(--mono)",fontSize:10,fontWeight:600}}>{res.match}</div><div style={{fontSize:8,color:"var(--t3)",fontFamily:"var(--mono)"}}>{res.league}</div></td>
+                    <td><span className="bdg bc">{res.recommended_selection}</span></td>
+                    <td><CBar val={res.confidence||0} w={42}/></td>
+                    <td><span style={{fontFamily:"var(--mono)",fontSize:9,color:(res.edge_pct||0)>0?"var(--g)":"var(--r)"}}>{(res.edge_pct||0)>0?"+":""}{(res.edge_pct||0).toFixed(1)}%</span></td>
+                    <td><span className="bdg bp">{risk.kelly.toFixed(2)}%</span></td>
+                    <td style={{fontFamily:"var(--mono)",color:"var(--a)",fontSize:9}}>{fmtE(risk.stake)}</td>
+                    <td><span className={`bdg ${rb(res.risk_level)}`}>{res.risk_level}</span></td>
+                    <td style={{fontFamily:"var(--mono)",fontSize:9}}>{res.predicted_score||"—"}</td>
+                    <td>{engine==="gemini"?<span className="src-badge src-gemini" style={{fontSize:7}}>Live</span>:<span className="src-badge src-groq" style={{fontSize:7}}>Groq</span>}</td>
+                    <td>{risk.go?<span className="bdg bg">YES</span>:<span className="bdg br">NO</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table></div>
+          </div>
+          {sorted.map(({res,risk,engine},i)=><ResultCard key={i} res={res} risk={risk} engine={engine} onSave={(r,rk,eng)=>savePick(r,rk,eng)}/>)}
+        </>}
+      </>}
+
+      {/* ═══ PICKS ══════════════════════════════════════════════════ */}
+      {tab==="picks"&&<>
+        <div className="pnl">
+          <div className="ph"><span className="pt">My Picks — Mark Outcomes</span><span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>{pendingCount} pending</span></div>
+          <div className="pb">
+            {!(st.picks||[]).some(p=>p.outcome==="pending")?<div className="empty"><div className="ei">🎯</div><div className="et">No Pending Picks</div><div className="es">Save picks from Results tab after analysis.</div></div>
+            :(st.picks||[]).filter(p=>p.outcome==="pending").map(pick=><SettleCard key={pick.id} pick={pick} onMark={markOutcome}/>)}
+          </div>
+        </div>
+        <div className="ib">[i] Enter the actual score → WON or LOST. Bankroll updates immediately. Every result feeds the Accuracy and Calibration analytics. You can also see which predictions used live web data (Gemini) vs training data (Groq).</div>
+      </>}
+
+      {/* ═══ HISTORY ════════════════════════════════════════════════ */}
+      {tab==="history"&&<>
+        <div className="rbet">
+          <div className="row">
+            <select style={{width:100}} value={fo} onChange={e=>setFO(e.target.value)}>
+              <option value="all">All</option><option value="pending">Pending</option><option value="won">Won</option><option value="lost">Lost</option>
+            </select>
+            <select style={{width:130}} value={fl} onChange={e=>setFL(e.target.value)}>
+              {allLeagues.map(l=><option key={l} value={l}>{l==="all"?"All Leagues":l}</option>)}
+            </select>
+          </div>
+          <div className="row">
+            <button className="btn b-g b-sm" onClick={()=>{
+              const H=["ID","Date","Match","League","Selection","Odds","Stake","Conf%","Outcome","Score","P/L","Engine"];
+              const rows=(st?.picks||[]).map(p=>[p.id,p.date,p.match,p.league,p.selection,p.odds,(p.stake||0).toFixed(2),p.confidence,p.outcome,p.actualScore,(p.pl||0).toFixed(2),p.engine]);
+              const csv=[H,...rows].map(r=>r.map(v=>`"${v??""}"` ).join(",")).join("\n");
+              Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([csv],{type:"text/csv"})),download:`QBT_Picks_${DATE_ISO}.csv`}).click();
+            }}>Export CSV</button>
+            <button className="btn b-r b-sm" onClick={()=>{if(window.confirm("Clear ALL history?"))persist({picks:[]});}}>Clear</button>
+          </div>
+        </div>
+        <div className="pnl">
+          <div className="ph"><span className="pt">Full History ({(st.picks||[]).length})</span></div>
+          {filteredPicks.length===0?<div className="empty"><div className="ei">📋</div><div className="et">No History</div><div className="es">Save picks and mark outcomes to build your record.</div></div>
+          :<div className="tw"><table>
+            <thead><tr><th>Date</th><th>Match</th><th>Selection</th><th>Odds</th><th>Stake</th><th>Conf%</th><th>Status</th><th>Score</th><th>P/L</th><th>Engine</th><th>Action</th></tr></thead>
+            <tbody>
+              {[...filteredPicks].reverse().map((p,i)=>(
+                <tr key={i} className={p.outcome==="won"?"tr-won":p.outcome==="lost"?"tr-lost":"tr-pend"}>
+                  <td style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>{p.date}</td>
+                  <td style={{fontFamily:"var(--mono)",fontSize:10,fontWeight:600}}>{p.match}</td>
+                  <td><span className="bdg bc">{p.selection}</span></td>
+                  <td style={{fontFamily:"var(--mono)",color:"var(--a)"}}>{p.odds}</td>
+                  <td style={{fontFamily:"var(--mono)",fontSize:9}}>{fmtE(p.stake)}</td>
+                  <td><CBar val={p.confidence||0} w={32}/></td>
+                  <td>{p.outcome==="won"&&<span className="bdg bg">WON</span>}{p.outcome==="lost"&&<span className="bdg br">LOST</span>}{p.outcome==="pending"&&<span className="bdg ba">PEND</span>}</td>
+                  <td style={{fontFamily:"var(--mono)",fontSize:9}}>{p.actualScore||"—"}</td>
+                  <td style={{fontFamily:"var(--mono)",color:pcl(p.pl||0),fontSize:9}}>{p.outcome!=="pending"?`E${(p.pl||0)>=0?"+":""}${(p.pl||0).toFixed(2)}`:"—"}</td>
+                  <td>{p.engine==="gemini"?<span className="src-badge src-gemini" style={{fontSize:7}}>Live</span>:<span className="src-badge src-groq" style={{fontSize:7}}>Groq</span>}</td>
+                  <td>{p.outcome==="pending"&&<InlineSettle pick={p} onMark={markOutcome}/>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>}
+        </div>
+      </>}
+
+      {/* ═══ ACCURACY ═══════════════════════════════════════════════ */}
+      {tab==="accuracy"&&<>
+        {!acc||acc.total===0?<div className="pnl"><div className="empty"><div className="ei">🎯</div><div className="et">No Accuracy Data Yet</div><div className="es">Mark at least 5 outcomes to unlock analytics.</div></div></div>:<>
+          <div className="g4">
+            {[{l:"WIN RATE",v:`${acc.winRate}%`,c:acc.winRate>=50?"var(--g)":"var(--r)"},{l:"ROI",v:`${acc.roi>=0?"+":""}${acc.roi}%`,c:acc.roi>=0?"var(--g)":"var(--r)"},{l:"TOTAL P/L",v:`E${acc.profit>=0?"+":""}${acc.profit.toFixed(2)}`,c:pcl(acc.profit)},{l:"TOTAL PICKS",v:acc.total,c:"var(--a)"}].map(({l,v,c})=>(
+              <div key={l} className="sb"><div className="sbv" style={{color:c}}>{v}</div><div className="sbl">{l}</div></div>
+            ))}
+          </div>
+          <div className="g4">
+            {[{l:"WINS",v:acc.wins,c:"var(--g)"},{l:"LOSSES",v:acc.losses,c:"var(--r)"},{l:"PENDING",v:acc.pending,c:"var(--a)"},{l:"AVG ODDS",v:acc.avgOdds,c:"var(--t)"}].map(({l,v,c})=>(
+              <div key={l} className="sb"><div className="sbv" style={{color:c,fontSize:22}}>{v}</div><div className="sbl">{l}</div></div>
+            ))}
+          </div>
+          <div className="pnl">
+            <div className="ph"><span className="pt">By Confidence Tier</span><span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--t3)"}}>Delta = actual - expected</span></div>
+            <div className="pb">
+              <div style={{display:"grid",gridTemplateColumns:"80px 1fr 52px 52px 52px",gap:6,marginBottom:8}}>
+                {["TIER","WIN RATE","W","N","DELTA"].map(hd=><div key={hd} style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)",letterSpacing:1}}>{hd}</div>)}
+              </div>
+              {acc.tierStats.filter(t=>t.total>0).map((t,i)=>{
+                const mid=(t.mn+t.mx)/2; const delta=t.rate!=null?(t.rate-mid).toFixed(1):null; const dc=delta>0?"var(--g)":delta<0?"var(--r)":"var(--t2)";
+                return<div key={i} className="tier-row">
+                  <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--a)"}}>{t.l}</div>
+                  <div className="tier-bw"><div className="tier-b"><div className="tier-bf" style={{width:`${t.rate||0}%`,background:cc(t.rate||0)}}/></div><span style={{fontFamily:"var(--mono)",fontSize:9,color:cc(t.rate||0)}}>{t.rate||0}%</span></div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--g)"}}>{t.wins}</div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t2)"}}>{t.total}</div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:9,color:dc}}>{delta!=null?`${delta>0?"+":""}${delta}%`:"—"}</div>
+                </div>;
+              })}
+            </div>
+          </div>
+          {acc.leagueStats.length>0&&<div className="pnl">
+            <div className="ph"><span className="pt">By League</span></div>
+            <div className="tw"><table>
+              <thead><tr><th>League</th><th>N</th><th>Win Rate</th><th>ROI</th><th>P/L</th></tr></thead>
+              <tbody>{acc.leagueStats.map((l,i)=>(
+                <tr key={i}><td style={{fontFamily:"var(--mono)",fontSize:10}}>{l.league}</td><td style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t2)"}}>{l.total}</td><td><CBar val={l.rate} w={50}/></td><td style={{fontFamily:"var(--mono)",fontSize:9,color:l.roi>=0?"var(--g)":"var(--r)"}}>{l.roi>=0?"+":""}{l.roi}%</td><td style={{fontFamily:"var(--mono)",fontSize:9,color:pcl(l.profit)}}>E{l.profit>=0?"+":""}{l.profit.toFixed(2)}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          </div>}
+          <div className="pnl">
+            <div className="ph"><span className="pt">Records</span></div>
+            <div className="pb g4">
+              {[{l:"CURRENT STREAK",v:`${acc.streak}x ${acc.streakType?.toUpperCase()}`,c:acc.streakType==="won"?"var(--g)":"var(--r)"},{l:"LONGEST W RUN",v:`${acc.maxWStreak}x WON`,c:"var(--g)"},{l:"BEST WIN",v:`E+${(acc.bigWin||0).toFixed(2)}`,c:"var(--g)"},{l:"WORST LOSS",v:`E${(acc.bigLoss||0).toFixed(2)}`,c:"var(--r)"}].map(({l,v,c})=>(
+                <div key={l} className="sb"><div className="sbv" style={{color:c,fontSize:16}}>{v}</div><div className="sbl">{l}</div></div>
+              ))}
+            </div>
+          </div>
+        </>}
+      </>}
+
+      {/* ═══ CALIBRATION ════════════════════════════════════════════ */}
+      {tab==="calib"&&<>
+        <div className="pnl">
+          <div className="ph"><span className="pt">Calibration — AI Confidence vs Reality</span></div>
+          <div className="pb"><CalibChart data={acc?.calibration}/></div>
+        </div>
+        {acc?.calibration?.length>0&&<div className="pnl">
+          <div className="ph"><span className="pt">Calibration Table</span></div>
+          <div className="pb">
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(110px,1fr))",gap:8}}>
+              {acc.calibration.map((c,i)=>{const delta=c.actual-c.conf;return(
+                <div key={i} className="sb">
+                  <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)"}}>AI SAYS</div>
+                  <div style={{fontFamily:"var(--dis)",fontSize:20,color:"var(--a)"}}>{c.conf}%</div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)",margin:"3px 0"}}>ACTUAL</div>
+                  <div style={{fontFamily:"var(--dis)",fontSize:20,color:cc(c.actual)}}>{c.actual}%</div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:8,color:delta>0?"var(--g)":delta<0?"var(--r)":"var(--t2)",marginTop:3}}>{delta>0?"+":""}{delta.toFixed(0)}%</div>
+                  <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--t3)",marginTop:2}}>{c.total} picks</div>
+                </div>
+              );})}
+            </div>
+          </div>
+        </div>}
+      </>}
+
+      {/* ═══ BANKROLL ════════════════════════════════════════════════ */}
+      {tab==="bkroll"&&<>
+        <div className="g4">
+          {[{l:"CURRENT",v:`E${st.bankroll.toFixed(2)}`,c:"var(--a)"},{l:"STARTING",v:`E${st.initBankroll.toFixed(2)}`,c:"var(--t2)"},{l:"GROWTH",v:`${((st.bankroll/st.initBankroll-1)*100).toFixed(1)}%`,c:st.bankroll>=st.initBankroll?"var(--g)":"var(--r)"},{l:"STATUS",v:h.l,c:h.col}].map(({l,v,c})=>(
+            <div key={l} className="sb"><div className="sbv" style={{color:c}}>{v}</div><div className="sbl">{l}</div></div>
+          ))}
+        </div>
+        <div className="pnl">
+          <div className="ph"><span className="pt">Growth Curve</span></div>
+          <div className="pb"><BkCurve hist={st.bkHist}/></div>
+        </div>
+        <div className="pnl">
+          <div className="ph"><span className="pt">Override Bankroll</span></div>
+          <div className="pb"><div className="row">
+            <input type="number" style={{width:140}} placeholder={`E ${st.bankroll}`}
+              onBlur={e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>0){const nh=[...st.bkHist,{date:DATE_ISO,value:v}];persist({bankroll:v,initBankroll:v,bkHist:nh});e.target.value="";}}}/>
+            <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)"}}>Tab away to apply</span>
+          </div></div>
+        </div>
+      </>}
+
+      {/* ═══ SETUP ══════════════════════════════════════════════════ */}
+      {tab==="setup"&&<>
+        <div className="pnl">
+          <div className="ph"><span className="pt">PRIMARY ENGINE — Gemini 2.5 Flash + Google Search</span><span className="src-badge src-gemini">RECOMMENDED</span></div>
+          <div className="pb">
+            <div className="ib" style={{marginBottom:12}}>
+              Gemini 2.5 Flash with Google Search grounding searches the REAL web when it analyses each match — live injuries, current form, actual odds, team news from today. This is completely free with a Google account. No credit card.<br/><br/>
+              Free limits: 10 requests/min, 250 requests/day — enough for 250 match analyses daily for free.
+            </div>
+            {gemKey?<div className="row">
+              <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--g)"}}>[OK] Gemini key configured</span>
+              <button className="btn b-g b-sm" onClick={()=>persist({geminiKey:""})}>Remove</button>
+            </div>:<div className="row">
+              <input type="password" placeholder="AIza..." style={{flex:1}} value={gemKeyIn} onChange={e=>setGKI(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&gemKeyIn){persist({geminiKey:gemKeyIn});setGKI("");}}}/>
+              <button className="btn b-a" onClick={()=>{if(gemKeyIn){persist({geminiKey:gemKeyIn});setGKI("");}}} disabled={!gemKeyIn}>Save</button>
+            </div>}
+          </div>
+        </div>
+
+        <div className="pnl">
+          <div className="ph"><span className="pt">BACKUP ENGINE — Groq Llama 3.3-70B</span><span className="src-badge src-groq">FALLBACK</span></div>
+          <div className="pb">
+            <div className="wb" style={{marginBottom:12}}>
+              Groq is used as fallback if Gemini hits its daily limit. Also completely free. No web search — uses training knowledge only. Still good for historical patterns, H2H, tactics.
+            </div>
+            {groqKey?<div className="row">
+              <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--g)"}}>[OK] Groq key configured</span>
+              <button className="btn b-g b-sm" onClick={()=>persist({groqKey:""})}>Remove</button>
+            </div>:<div className="row">
+              <input type="password" placeholder="gsk_..." style={{flex:1}} value={groqKeyIn} onChange={e=>setRKI(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&groqKeyIn){persist({groqKey:groqKeyIn});setRKI("");}}}/>
+              <button className="btn b-g" onClick={()=>{if(groqKeyIn){persist({groqKey:groqKeyIn});setRKI("");}}} disabled={!groqKeyIn}>Save</button>
+            </div>}
+          </div>
+        </div>
+
+        <div className="pnl">
+          <div className="ph"><span className="pt">Risk Settings</span></div>
+          <div className="pb">
+            {[{k:"kellyF",l:"Kelly Fraction",d:"0.25 = Quarter Kelly (recommended)",mn:.05,mx:1,st:.05},{k:"maxPct",l:"Max Bet (decimal)",d:"Hard cap: 0.10 = 10% bankroll",mn:.01,mx:.25,st:.01},{k:"minConf",l:"Min Confidence %",d:"Skip bets below this",mn:40,mx:90,st:1},{k:"minEdge",l:"Min Edge %",d:"Minimum edge to bet",mn:0,mx:15,st:.5}].map(({k,l,d,mn,mx,st:step})=>(
+              <div key={k} className="set-row">
+                <div><div className="set-l">{l}</div><div className="set-d">{d}</div></div>
+                <input type="number" min={mn} max={mx} step={step} value={st?.cfg?.[k]??0} onChange={e=>{const v=parseFloat(e.target.value);if(!isNaN(v))persist({cfg:{...st.cfg,[k]:v}});}}/>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {installPrompt&&<div className="pnl">
+          <div className="ph"><span className="pt">Install as Desktop App</span></div>
+          <div className="pb">
+            <button className="btn b-a" onClick={()=>{installPrompt.prompt();setInstall(null);}}>Install QBT to Desktop / Home Screen</button>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--t3)",marginTop:8}}>Works offline (API calls still need internet). No app store needed.</div>
+          </div>
+        </div>}
+
+        <div className="pnl">
+          <div className="ph"><span className="pt">Danger Zone</span></div>
+          <div className="pb">
+            <button className="btn b-r b-sm" onClick={()=>{if(window.confirm("Reset ALL data?")){ const d=mkD();setSt(d);saveSt(d);setResults([]);setQueue([]);setLogs([]);}}}>Reset All Data</button>
+          </div>
+        </div>
+      </>}
+
+    </div>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+  const sw=`const C="qbt-v6";self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(["/"]))));self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match("/")))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:"application/javascript"}))).catch(()=>{});
+}
+</script>
+</body>
+</html>
